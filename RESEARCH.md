@@ -449,6 +449,16 @@ something that passes vacuously.
 - **2026-09-02** — Added the Windows command-line build (`tools/compile.cmd`),
   an MQL5 pre-flight syntax check and tests for the MetaEditor log parser.
   No trading behaviour changed.
+- **2026-09-02** — **Phase 1 complete. Verdict: NO EDGE.** All six pre-registered
+  configurations run on real ticks. Five of six lose (net expectancy negative,
+  PF 0.869-0.983); the sixth (C1, PF 1.125) draws 88% of its result from 5 of
+  188 sessions and flips sign when the cutoff moves 30 minutes. Every 95%
+  confidence interval on expectancy straddles zero. Four of five configurations
+  are profitable on chart prices and unprofitable on tradable prices - the
+  09:00 spread (2.59 pts mean against a 24.63-pt zone) is what removes the
+  money, on top of a structural payoff asymmetry of 2 x gap present on 100% of
+  trades. Parameter audit confirmed no preset was mixed up; reports reconcile
+  with session CSVs. See `RESULTS.md`.
 - **2026-09-02** — A1 completed: 188 trades, net −156.71 pts, PF 0.935,
   expectancy −0.834 pts/trade (t = −0.42), win rate 56.4%. Gross BID-to-BID
   result is +204.61 pts (PF 1.092), so the entire apparent edge is execution

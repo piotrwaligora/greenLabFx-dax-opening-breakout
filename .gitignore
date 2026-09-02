@@ -17,3 +17,7 @@ results
 
 # MT5 Strategy Tester reports (saved wherever the report dialog defaults to)
 ReportTester*
+
+# MT5 report exports (html + accompanying png set), wherever the dialog saves them
+*.html
+*.png

@@ -8,7 +8,13 @@ Research repository for one question:
 This is **Phase 1**: a fast but technically honest falsification attempt, not a
 trading system. No optimisation, no parameter search, no discretionary filters.
 
-**Status: implementation complete, no real backtest results yet.**
+**Status: Phase 1 complete. Verdict: NO EDGE** — see `RESULTS.md`.
+
+Six pre-registered configurations on 188 sessions of real ticks: five lose money,
+and the sixth draws 88% of its result from five sessions. Four of five are
+profitable on chart prices and unprofitable on tradable prices, which is the
+whole story: the 09:00 spread plus a structural payoff asymmetry present on 100%
+of trades. This is a preliminary answer, not a proven negative.
 
 ## Layout
 
