@@ -14,3 +14,6 @@ build/
 # junction to the MT5 Common\Files folder (tools/Link-Results.ps1)
 results/
 results
+
+# MT5 Strategy Tester reports (saved wherever the report dialog defaults to)
+ReportTester*

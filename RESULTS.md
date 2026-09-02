@@ -161,6 +161,18 @@ Consequence: **`doubleBreakout` understates** how often price really traversed
 the zone in tradable terms. 53 of the 82 stop-outs had no prior BID-defined
 opposite breakout, so the true traversal count is materially higher than 113.
 
+### Commission: none applied, so these results are optimistic
+
+The MT5 report shows no commission line, and a residual test confirms it: after
+removing a single EUR→USD rate, the per-trade residual is −0.0009 account
+currency, which is FX drift over nine months rather than a charge. Reconciliation
+holds — 188 trades, PF 0.93, 106 W / 82 L, 7 consecutive losses and 100% real-tick
+history quality all match the session CSV exactly.
+
+**The measured cost is spread only.** A live account paying commission on DE40
+would be *worse* than these numbers, never better. Stated explicitly because the
+brief requires it.
+
 ### Prediction for A2, recorded before it is run
 
 A1 produced **zero TIME exits** — every trade resolved at TP or SL before 09:30.
