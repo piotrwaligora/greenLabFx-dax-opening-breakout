@@ -340,6 +340,11 @@ The research window contains exactly one DST transition: **2026-03-29**.
 
 ---
 
+## 8a. Results
+
+Real MT5 output is recorded in **`RESULTS.md`**, run by run, as it arrives.
+Metrics are produced by `analysis/analyze_sessions.py` from the EA's session CSV.
+
 ## 9. Metrics (computed only from real MT5 output)
 
 Per configuration:
@@ -444,6 +449,14 @@ something that passes vacuously.
 - **2026-09-02** — Added the Windows command-line build (`tools/compile.cmd`),
   an MQL5 pre-flight syntax check and tests for the MetaEditor log parser.
   No trading behaviour changed.
+- **2026-09-02** — A1 completed: 188 trades, net −156.71 pts, PF 0.935,
+  expectancy −0.834 pts/trade (t = −0.42), win rate 56.4%. Gross BID-to-BID
+  result is +204.61 pts (PF 1.092), so the entire apparent edge is execution
+  cost. Structural finding: the fill lands a mean 2.99 pts past the zone edge,
+  which makes risk exceed reward on 100% of trades and puts the required
+  break-even win rate (56.1%) level with the achieved one (56.4%). Two
+  instrumentation subtleties found in the data and pinned by new regression
+  tests. See `RESULTS.md`. No verdict — one of six configurations complete.
 - **2026-09-02** — TZDIAG run completed on TickmillEU-Demo / DE40 over
   2025-12-01 → 2026-08-31. Clock **verified** (see §7a): the server is EET/EEST,
   a constant one hour ahead of Warsaw all year, `tzFlag = 0` everywhere, DST

@@ -662,6 +662,44 @@ static void test_double_breakout()
    CHECK_EQI(c3.res.act.reason, DZ_EXIT_TP);
    CHECK_EQD(c3.s.netPnLPoints, (89.5 - 101.5) + (89.5 - 79.0), EPS);
 
+   CASE("stop vs breakout counter: LONG stopped by an exact touch of the edge");
+
+   // Observed in the A1 run on 15 sessions. The stop fires at bid <= zoneLow,
+   // while a breakout needs bid STRICTLY below it, so a tick that touches the
+   // edge exactly stops the trade out WITHOUT registering an opposite breakout.
+   // Both halves are as specified; this test pins the interaction.
+   Ctx c5; ctxInit(c5, DZ_SL_OPPOSITE_ZONE, 0, MS0930);
+   buildStdZone(c5);                                  // zone 90..100
+   feed(c5, WD(9, 2, 0, 0), 100.5, 101.5);            // LONG
+   CHECK_EQI(c5.s.breakoutCount, 1);
+   feed(c5, WD(9, 5, 0, 0),  90.0,  91.0);            // BID exactly on zoneLow
+   CHECK_EQI(c5.res.act.reason, DZ_EXIT_SL);
+   CHECK_EQD(c5.s.exitPrice, 90.0, EPS);
+   CHECK_EQI(c5.s.breakoutCount, 1);                  // no second breakout
+   CHECK(!c5.s.doubleBreakout);
+   CHECK_EQI(c5.s.oppositeBreakMsc, DZ_NO_MSC);
+
+   CASE("stop vs breakout counter: SHORT stop fires on ASK before BID breaks out");
+
+   // Observed in the A1 run on 37 sessions, median lag 1.4s. A short is stopped
+   // on the ASK, but the breakout counter watches the BID, so the ask crosses
+   // zoneHigh one spread before the bid does. The doubleBreakout flag therefore
+   // UNDERSTATES how often price really traversed the zone in tradable terms.
+   Ctx c6; ctxInit(c6, DZ_SL_OPPOSITE_ZONE, 0, MS0930);
+   buildStdZone(c6);
+   feed(c6, WD(9, 2, 0, 0), 89.5, 90.5);              // SHORT at BID 89.5
+   CHECK_EQI(c6.s.breakoutCount, 1);
+   feed(c6, WD(9, 5, 0, 0), 99.5, 100.5);             // ASK >= slShort, BID still inside
+   CHECK_EQI(c6.res.act.reason, DZ_EXIT_SL);
+   CHECK_EQD(c6.s.exitPrice, 100.5, EPS);
+   CHECK_EQI(c6.s.breakoutCount, 1);                  // BID has not broken out yet
+   CHECK(!c6.s.doubleBreakout);
+
+   feed(c6, WD(9, 6, 0, 0), 100.5, 101.5);            // now the BID breaks out
+   CHECK_EQI(c6.s.breakoutCount, 2);
+   CHECK(c6.s.doubleBreakout);
+   CHECK(c6.s.oppositeBreakMsc > c6.s.exitMsc);       // recorded AFTER the exit
+
    CASE("reversal: A/B configurations never reverse");
 
    Ctx c4; ctxInit(c4, DZ_SL_NONE, 0, MS0930);       // B-style: no SL, no reversal
