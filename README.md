@@ -29,6 +29,32 @@ Two measured reasons it fails:
 2. **The geometry is skewed against it.** Entries fill on average 3 points past the zone edge, which shrinks the
    reward and grows the risk by the same amount: predicted asymmetry 5.98 points, measured 5.97.
 
+## Why C1 was rejected even though it made money
+
+C1 is the only variant in profit (+255 points, PF 1.125). The pre-registered rules say profitability that is clearly
+unstable or outlier-dependent still counts as NO EDGE, and C1 fails on every check:
+
+1. **Five sessions make the result.** Its five best days out of 188 supply +224 of the +255 points: 88% of the profit
+   from 2.7% of the sessions. The other 183 sessions earn +31 points over nine months (PF 1.015). Remove the ten best
+   days and C1 is negative (-148).
+2. **Moving the exit by 30 minutes flips the sign.** C1 and C2 differ only in the cutoff (09:30 vs 10:00): C1 earns
+   +255, C2 loses -84. The same change in the B variants helps by +373 instead of hurting. A real mechanism does not
+   change direction with an unrelated parameter; noise does.
+3. **It is not statistically significant.** The 95% confidence interval on expectancy is -3.49 to +6.20 points per
+   trade (t = 0.55). At 188 sessions it cannot be told apart from a coin flip.
+4. **It pays the most costs, and commission was not charged.** Reversals mean 267 positions instead of 188 and the
+   highest cost per trade (2.18 points). With a live account's DE40 commission the +31 points from ordinary days
+   would disappear.
+5. **It is unstable month to month.** December -320, March -79, May +261: a market regime showing through, not a
+   steady edge.
+
+There is also a selection effect: all six variants share the same 188 entries, and when several versions of one setup
+are tested, one of them is likely to finish in profit by chance. Picking the winner after the fact is the
+multiple-testing trap the pre-registration exists to prevent.
+
+Treating C1 seriously would take its own pre-registered study on data not yet seen (another period or broker), with
+commission included.
+
 Full analysis, confidence intervals, monthly stability and outlier tests: [RESULTS.md](RESULTS.md).
 
 ## How the study was made trustworthy
