@@ -1,67 +1,85 @@
-# daxDzida
+# greenLabFx: DAX Opening-Range Breakout
 
-Research repository for one question:
+A **greenLabFx** research project by greenLab: forex and CFD strategy research, done in the open.
 
-> Does the simple DAX **08:55 morning-zone breakout** show a real positive
-> mechanical edge after realistic execution costs — or is it not worth pursuing?
+**Does the popular "08:55 DAX breakout" make money once you pay real spreads?** This is a pre-registered,
+reproducible falsification study of a simple opening-range breakout on the German DAX 40 index, backtested in the
+MetaTrader 5 strategy tester on 19 million real ticks.
 
-This is **Phase 1**: a fast but technically honest falsification attempt, not a
-trading system. No optimisation, no parameter search, no discretionary filters.
+> **Verdict: NO EDGE.** Five of six pre-registered variants lose money; the sixth earns 88% of its result from five
+> sessions out of 188. Not investment advice. This repository is research, not a trading system.
 
-**Status: Phase 1 complete. Verdict: NO EDGE** — see `RESULTS.md`.
+## The result in one table
 
-Six pre-registered configurations on 188 sessions of real ticks: five lose money,
-and the sixth draws 88% of its result from five sessions. Four of five are
-profitable on chart prices and unprofitable on tradable prices, which is the
-whole story: the 09:00 spread plus a structural payoff asymmetry present on 100%
-of trades. This is a preliminary answer, not a proven negative.
+Same 188 entries (Dec 2025 - Aug 2026, TickmillEU DE40, 100% real-tick history), six exit treatments fixed in advance:
 
-## Layout
+| Variant | Stop | Exit by | Win rate | Profit factor | Net (index points) |
+|---|---|---|---|---|---|
+| A1 | opposite zone edge | 09:30 | 56.4% | 0.935 | -156.7 |
+| A2 | opposite zone edge | 10:00 | 56.4% | 0.935 | -156.7 |
+| B1 | none | 09:30 | 73.4% | 0.869 | -426.9 |
+| B2 | none | 10:00 | 80.9% | 0.983 | -54.3 |
+| C1 | none, one reversal | 09:30 | 58.5% | 1.125 | +255.0 (88% from 5 sessions) |
+| C2 | none, one reversal | 10:00 | 58.5% | 0.965 | -83.6 |
+
+Two measured reasons it fails:
+
+1. **The spread eats the edge.** Four of five variants are profitable on chart (BID-to-BID) prices and unprofitable on
+   tradable (ASK in, BID out) prices. A naive backtest would have reported A1 at PF 1.09 and called it a strategy.
+2. **The geometry is skewed against it.** Entries fill on average 3 points past the zone edge, which shrinks the
+   reward and grows the risk by the same amount: predicted asymmetry 5.98 points, measured 5.97.
+
+Full analysis, confidence intervals, monthly stability and outlier tests: [RESULTS.md](RESULTS.md).
+
+## How the study was made trustworthy
+
+The question was narrow on purpose, and most of the work went into making sure the answer could not be wrong for a
+boring reason.
+
+- **Pre-registration.** Strategy rules, the six variants, the metrics and the verdict rules were written down in
+  [RESEARCH.md](RESEARCH.md) before any backtest ran. No optimisation, no parameter search, no filters added later.
+- **One source of truth for the logic.** The research state machine is written in the common subset of MQL5 and C++,
+  so the regression suite compiles and tests *the same files* MetaEditor builds into the Expert Advisor.
+- **Tests that prove they bite.** A deterministic C++ regression suite covers zone boundaries to the millisecond,
+  BID/ASK fill semantics, gap-through entries, SL/TP ordering, double breakouts and DST switches. A mutation check
+  breaks fourteen critical behaviours one at a time and fails if the suite stays green.
+- **Timezone verified, not assumed.** A five-minute window is worthless if the clock is one hour out. A dedicated
+  diagnostic run confirmed the broker clock (EET/EEST, constant Warsaw + 1 h) on all 188 days before the first
+  research run.
+- **Reconciled evidence.** Every MT5 report was checked field by field against its preset, and report totals were
+  reconciled with the per-session CSVs to the cent. A prediction recorded before one run (A2 identical to A1) was
+  confirmed afterwards.
+
+## Repository layout
 
 | Path | What it is |
 |---|---|
-| `RESEARCH.md` | the Phase 1 pre-registration — read this first |
-| `docs/MT5_SETUP.md` | installing, compiling and running a backtest |
-| `docs/TIMEZONE.md` | Europe/Warsaw + broker server-time handling and its diagnostic |
-| `MQL5/Include/daxDzida/DzTime.mqh` | calendar / DST / server-time mathematics |
-| `MQL5/Include/daxDzida/DzCore.mqh` | the entire research state machine |
-| `MQL5/Experts/daxDzida/DaxDzida_Phase1.mq5` | thin MT5 adapter: ticks in, orders and CSV out |
-| `MQL5/Presets/` | the pre-registered A1/A2/B1/B2/C1/C2 + TZDIAG presets |
-| `tools/` | one-command MetaEditor compile for Windows, and its own tests |
-| `tests/` | deterministic regression tests and a mutation check |
+| [RESEARCH.md](RESEARCH.md) | the pre-registration: question, rules, variants, metrics, verdict rules |
+| [RESULTS.md](RESULTS.md) | real MT5 results and the verdict |
+| `MQL5/Include/daxDzida/` | timezone/DST mathematics and the research state machine |
+| `MQL5/Experts/daxDzida/` | thin MT5 adapter: ticks in, orders and CSV out |
+| `MQL5/Presets/` | the six pre-registered presets plus the timezone diagnostic, generated from one script |
+| `analysis/` | scripts that reproduce every number in RESULTS.md from the tester CSVs |
+| `tests/` | regression suite, mutation check, MQL5 pre-flight syntax check |
+| `tools/` | one-command MetaEditor build for Windows, with tests for its log parser |
 
-## Tests
+## Running it
 
 ```bash
-./tests/run_tests.sh        # behavioural tests + EA pre-flight + CSV schema + presets
-./tests/mutation_check.sh   # proves the suite actually catches broken logic
+./tests/run_tests.sh        # regression tests, EA pre-flight, CSV schema, preset/matrix agreement
+./tests/mutation_check.sh   # proves the suite catches broken logic
 ```
 
-The research logic is written in the common subset of MQL5 and C++, so
-`tests/run_tests.sh` compiles and exercises **the same source files** that
-MetaEditor compiles into the Expert Advisor. No second implementation to drift.
+On Windows with MetaTrader 5 installed, `tools\compile.cmd` builds the EA; see [docs/MT5_SETUP.md](docs/MT5_SETUP.md).
+The EA refuses to run outside the MT5 strategy tester.
 
-The EA itself is additionally parsed against MT5 API stubs
-(`tests/mql5_syntax_check.py`), which catches ordinary compile failures on any
-platform. That is a pre-flight, not a substitute for MetaEditor.
+## Limitations
 
-## Building
+Single broker, single symbol, one nine-month window, no out-of-sample period, no commission charged (live trading
+would be worse), minimum fixed volume. Every 95% confidence interval on expectancy includes zero: this is a clear
+"not worth pursuing", not a proven negative.
 
-On Windows, with MetaTrader 5 installed:
+## Tools
 
-```bat
-tools\compile.cmd
-```
-
-Sets up the junctions, compiles the EA with MetaEditor from the command line,
-separates errors from warnings, and fails loudly on either a compile error or a
-source *copy* where a junction should be. See `docs/MT5_SETUP.md`.
-
-## Ground rules
-
-- The EA is research-only and refuses to run outside the MT5 Strategy Tester.
-- MT5 results are produced by the user locally, in *Every tick based on real
-  ticks* mode. Results are never estimated, simulated or invented here.
-- Historical indicator markings are not evidence. Every session is replayed tick
-  by tick, and a day that eventually touches a target is still a loss if the
-  mechanical trade stopped out first.
+MQL5, C++, Python, PowerShell, Bash. Built with Claude Code; research design, decisions and every backtest run by the
+author.
